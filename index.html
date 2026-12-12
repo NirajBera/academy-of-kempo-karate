@@ -6,7 +6,7 @@
 <title>Academy of Kempo Karate – website, member app and dojo admin demo</title>
 <meta name="claude:search" content="A demo for a 40-year-old martial arts school in Charlotte: a bold dojo-poster website with programs, timetable, lineage, an interactive belt path and a free trial booking, plus a member app with check-in, belt progress and autopay, and a dojo admin with class roll call, members, billing, belt test eligibility and trial leads. Ink black, vermilion and belt colours.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Noto+Serif+JP:wght@900&text=%E6%8B%B3%E6%B3%95&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
 /* VOICE: a 40-year-old dojo: plain-spoken, serious about real self-defence, proud of its lineage.
    IDEA: the dojo poster and the belt rack: huge condensed type, a red hanko stamp, belt colours as the system.
@@ -63,6 +63,19 @@ table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:10px 14p
 .hero h1{font-size:clamp(64px,10vw,148px);margin:10px 0 0}
 .hero h1 em{font-style:normal;color:var(--red)}
 .hero .meta{display:flex;gap:10px;align-items:center;font-size:13px;font-weight:600;text-transform:uppercase;letter-spacing:.08em}
+.hart{position:relative;width:min(380px,100%);aspect-ratio:1;margin:0 0 34px auto;margin-right:110px}
+.hart .ph{position:absolute;inset:9%;border-radius:50%;overflow:hidden;background:#111}
+.hart .ph img{width:100%;height:100%;object-fit:cover;display:block}
+.hart svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.hart .enso{fill:none;stroke:var(--red);stroke-linecap:round;stroke-dasharray:1200;stroke-dashoffset:1200;animation:ink 1.6s .2s cubic-bezier(.6,0,.2,1) forwards}
+.hart .enso.t{stroke-width:5;opacity:.55;animation-delay:.45s}
+@keyframes ink{to{stroke-dashoffset:0}}
+.hart .kj{position:absolute;left:-58px;top:6%;writing-mode:vertical-rl;font-family:"Noto Serif JP",serif;font-weight:900;font-size:54px;line-height:1;color:transparent;-webkit-text-stroke:1.5px currentColor;letter-spacing:.08em;opacity:.9}
+.hart .kj small{display:block;font:700 10px/1 Inter,sans-serif;letter-spacing:.3em;-webkit-text-stroke:0;color:var(--mut);margin-top:12px;writing-mode:vertical-rl}
+.hart .cap{position:absolute;right:-8px;bottom:6%;background:var(--ink);color:var(--bg);font-size:11px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;padding:6px 10px}
+.hart .dot{position:absolute;width:12px;height:12px;background:var(--red);border-radius:50%}
+@media(max-width:980px){.hart{margin:0 auto 30px;width:min(320px,74vw)}.hart .kj{left:-44px;font-size:40px}}
+@media(max-width:600px){.hart .kj{display:none}}
 .hero .hside p{font-size:17px;margin:0 0 22px;max-width:28em}
 .cta{display:flex;gap:10px;flex-wrap:wrap}
 .stamp{position:absolute;right:24px;top:30px;width:118px;height:118px;border:4px solid var(--red);color:var(--red);display:grid;place-items:center;text-align:center;transform:rotate(-8deg);font-family:Anton,sans-serif;font-size:22px;line-height:1;text-transform:uppercase;opacity:.92}
@@ -106,6 +119,24 @@ table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:10px 14p
 .two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .visit{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:30px}.visit h3{font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:var(--mut);margin-bottom:8px}
 .hrs div{display:flex;justify-content:space-between;padding:2px 0}.hrs .td{font-weight:700;color:var(--red)}
+
+.gal{padding:70px 0 60px;border-bottom:2px solid var(--ink);background:#111;color:#f2f2ee;overflow:hidden}
+.gal .bh p{color:#a3a39c}
+.gtrack{display:flex;gap:16px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;padding:0 max(24px,calc((100vw - 1180px)/2 + 24px));scroll-padding:0 max(24px,calc((100vw - 1180px)/2 + 24px))}
+.gtrack::-webkit-scrollbar{display:none}
+.gcard{flex:0 0 min(560px,82vw);scroll-snap-align:start;position:relative;margin:0;aspect-ratio:4/3;overflow:hidden;background:#1d1d1d;border:2px solid #2c2c2a}
+.gcard img{width:100%;height:100%;object-fit:cover;display:block;filter:grayscale(.35) contrast(1.05);transition:filter .4s,transform .6s}
+.gcard:hover img{filter:none;transform:scale(1.03)}
+.gcard figcaption{position:absolute;left:0;right:0;bottom:0;padding:44px 18px 16px;background:linear-gradient(transparent,#000c);display:flex;justify-content:space-between;align-items:end;gap:10px}
+.gcard figcaption b{font-family:Anton,sans-serif;font-weight:400;font-size:30px;text-transform:uppercase;line-height:1}
+.gcard figcaption span{font-size:13px;color:#ccc;max-width:22em}
+.gcard .no{position:absolute;top:12px;left:12px;background:var(--red);color:#fff;font-weight:700;font-size:12px;padding:3px 8px}
+.gctl{display:flex;align-items:center;gap:14px;margin-top:22px}
+.gctl button{width:46px;height:46px;border:2px solid #f2f2ee;background:none;color:#f2f2ee;font-size:20px;cursor:pointer}
+.gctl button:hover{background:#f2f2ee;color:#111}
+.gbar{flex:1;height:6px;background:#2c2c2a;position:relative}.gbar i{position:absolute;left:0;top:0;bottom:0;background:var(--red);transition:width .3s}
+.gcount{font-family:Anton,sans-serif;font-size:22px;min-width:70px;text-align:right}
+@media(max-width:600px){.gcard figcaption b{font-size:24px}.gal{padding:56px 0 48px}}
 .foot{padding:26px 0 50px;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;font-size:13px;color:var(--mut)}
 @media(max-width:980px){.hero .wrap,.path,.revs,.trial{grid-template-columns:1fr}.progs{grid-template-columns:1fr 1fr}.prog{border-bottom:2px solid var(--ink)}.facts,.line{grid-template-columns:1fr 1fr}.plans{grid-template-columns:1fr}.plan{border-right:0;border-bottom:2px solid var(--ink)}.visit{grid-template-columns:1fr}.pathcard{position:static}.stamp{width:90px;height:90px;font-size:17px}}
 @media(max-width:600px){.progs,.said{grid-template-columns:1fr}.prog{border-right:0}.facts div{padding:14px}.two{grid-template-columns:1fr}.rack button{grid-template-columns:70px minmax(0,1fr)}.rack .ap{grid-column:2}.stamp{top:16px;right:12px}.band{padding:56px 0}}
@@ -115,11 +146,19 @@ table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:10px 14p
  <div class="hero" id="s-hero"><div class="stamp">Since<br>1986<small>Oldest in Charlotte</small></div><div class="wrap">
   <div><div class="meta"><span class="hanko" style="width:22px;height:22px;font-size:11px">拳</span>5760 Oak Dr · Charlotte</div>
    <h1 class="dsp">Train for<br>real life.<br><em>Not trophies.</em></h1></div>
-  <div class="hside"><p>Kempo karate, jujitsu, weapon defence and Tai Chi for kids and adults, taught by Soke Ray Ferrell and his black belts. Your first class is free.</p>
+  <div class="hside"><div class="hart" aria-hidden="true"><div class="kj">拳法<small>KEMPO</small></div><div class="ph"><img src="img/hero-art.jpg" alt=""></div>
+   <svg viewBox="0 0 400 400"><path class="enso" stroke-width="15" d="M232 26C328 40 382 118 372 214C362 314 276 380 184 370C92 360 24 286 30 196C36 108 104 40 186 30"/><path class="enso t" d="M246 14C344 34 394 120 386 214"/></svg>
+   <span class="dot" style="left:44%;top:3%"></span><span class="dot" style="left:49%;top:1%;width:6px;height:6px"></span><span class="cap">Shorinji Toraken Ryu</span></div>
+  <p>Kempo karate, jujitsu, weapon defence and Tai Chi for kids and adults, taught by Soke Ray Ferrell and his black belts. Your first class is free.</p>
    <div class="cta"><a class="btn r" href="#trial" data-go="s-trial">Book a free class</a><a class="btn" href="#app">Member login</a></div></div>
  </div></div>
  <div class="facts" id="s-facts"><div><b>1986</b><span>founded, Charlotte's oldest dojo</span></div><div><b>5.0★</b><span>59 Google reviews</span></div><div><b>4</b><span>countries where Soke Ferrell teaches</span></div><div><b>6–80</b><span>ages training today</span></div></div>
 
+
+ <div class="gal" id="s-gal"><div class="wrap"><div class="bh"><h2 class="dsp">Inside the dojo</h2><p>Bag work, self-defence, weapons, sparring. Drag, swipe or use the arrows.</p></div></div>
+  <div class="gtrack" id="gtrack"></div>
+  <div class="wrap"><div class="gctl"><button id="gPrev" aria-label="Previous photo">←</button><button id="gNext" aria-label="Next photo">→</button><div class="gbar"><i id="gBar"></i></div><div class="gcount" id="gCount">01 / 06</div></div></div>
+ </div>
  <div class="band" id="s-progs"><div class="wrap">
   <div class="bh"><h2 class="dsp">Programs</h2><p>One school, five ways in. Every program builds the same thing: control of yourself, and of a bad situation.</p></div>
   <div class="progs" id="progs"></div>
@@ -175,7 +214,7 @@ table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:10px 14p
   <div class="visit"><div><h3>Address</h3>5760 Oak Dr<br>Charlotte, NC 28216<br><a href="https://www.google.com/maps/search/?api=1&query=5760+Oak+Dr+Charlotte+NC+28216" target="_blank" rel="noopener" style="color:var(--red);font-weight:700">Directions →</a></div><div><h3>Hours</h3><div class="hrs" id="hrs"></div></div><div><h3>Call</h3>(704) 393-1077<br><span class="mut sm">Members can message the dojo in the app.</span></div></div>
  </div></div>
  <div class="beltbar" id="bb2"></div>
- <div class="wrap"><div class="foot"><span>© Academy of Kempo Karate Inc · Charlotte, NC</span><span>Website and member app concept by TechieButler</span></div></div>
+ <div class="wrap"><div class="foot"><span>© Academy of Kempo Karate Inc · Charlotte, NC</span><span>Photos: Freepik · Website and member app concept by TechieButler</span></div></div>
 </section>
 
 <!-- ================= MEMBER APP ================= -->
@@ -284,7 +323,7 @@ function site(){
  const times=[...new Set(SCHED.map(s=>s[1]))].sort();
  times.forEach(t=>{tt+=`<div class="h" style="opacity:.7">${t12(t)}</div>`+[1,2,3,4,6].map(d=>{const c=SCHED.filter(s=>s[0]===d&&s[1]===t);return `<div>${c.map(s=>{const p=prog(s[2]);return `<button class="cls" style="border-color:${p.c}" data-cls="${SCHED.indexOf(s)}"><b>${p.n}</b>${s[3]} min</button>`}).join('')}</div>`}).join('')});
  $('#tt').innerHTML=tt;
- rack();
+ rack();gal();
  const td=new Date().getDay();$('#hrs').innerHTML=[1,2,3,4,5,6,0].map(i=>`<div class="${i===td?'td':''}"><span>${['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'][i]}</span><span>${i>=1&&i<=4?'9:00 am – 8:30 pm':i===6?'8:00 – 10:00 am':'Closed'}</span></div>`).join('');
  const tp=$('#tProg');if(!tp.options.length){tp.innerHTML=PROGS.map(p=>`<option value="${p.id}">${p.n}</option>`).join('');tp.onchange=fillCls;fillCls()}
  if(siteBound)return;siteBound=true;
@@ -296,6 +335,15 @@ function site(){
  $('#trialF').onsubmit=e=>{e.preventDefault();const n=$('#tName').value.trim(),ph=$('#tPhone').value.replace(/\D/g,'');if(!n||ph.length<10){$('#tErr').textContent='Add a name and a 10-digit mobile number.';return}
   const s=SCHED[+$('#tCls').value];leads.unshift({n,p:s[2],c:DAYN[s[0]]+' '+t12(s[1]),st:'Booked',fresh:1});$('#tErr').textContent='';$('#trialF').reset();fillCls();
   $('#tErr').innerHTML=`<span style="color:var(--ok)">Booked! ${esc(n)}, ${prog(s[2]).n}, ${DAYN[s[0]]} ${t12(s[1])}. Confirmation texted. It now shows in the dojo admin.</span>`;toast('Free class booked')}}
+const GAL=[['k1.jpg','Bag work','Power and conditioning every class.'],['k2.jpg','Self-defence','Escapes, locks and control that work outside the dojo.'],['k3.jpg','Weapons','Kobudo and weapon defence.'],['k4.jpg','Discipline','Every black belt started by tying a white one.'],['k5.jpg','Sparring','Pressure-tested, never for points.'],['k6.jpg','Respect','Every class starts and ends with a bow.']];
+function gal(){const t=$('#gtrack');if(t.dataset.on)return;t.dataset.on=1;
+ t.innerHTML=GAL.map((g,i)=>`<figure class="gcard"><img src="img/${g[0]}" alt="${g[1]}"><span class="no">${String(i+1).padStart(2,'0')}</span><figcaption><b>${g[1]}</b><span>${g[2]}</span></figcaption></figure>`).join('');
+ const w=()=>t.children[0].getBoundingClientRect().width+16;
+ const upd=()=>{const i=Math.round(t.scrollLeft/w()),n=GAL.length;$('#gCount').textContent=String(Math.min(i+1,n)).padStart(2,'0')+' / '+String(n).padStart(2,'0');$('#gBar').style.width=Math.min(100,(t.scrollLeft+t.clientWidth)/t.scrollWidth*100)+'%'};
+ t.addEventListener('scroll',upd,{passive:true});$('#gPrev').onclick=()=>t.scrollBy({left:-w(),behavior:'smooth'});$('#gNext').onclick=()=>t.scrollBy({left:w(),behavior:'smooth'});
+ let dn=0,sx=0,sl=0;t.addEventListener('pointerdown',e=>{if(e.pointerType!=='mouse')return;dn=1;sx=e.clientX;sl=t.scrollLeft;t.style.scrollSnapType='none'});
+ addEventListener('pointermove',e=>{if(dn)t.scrollLeft=sl-(e.clientX-sx)});addEventListener('pointerup',()=>{if(!dn)return;dn=0;t.style.scrollSnapType='';t.scrollBy({left:0})});
+ t.addEventListener('dragstart',e=>e.preventDefault());upd()}
 function fillCls(){const id=$('#tProg').value;$('#tCls').innerHTML=SCHED.map((s,i)=>[s,i]).filter(([s])=>s[2]===id).map(([s,i])=>`<option value="${i}">${DAYN[s[0]]} ${t12(s[1])} · ${s[3]} min</option>`).join('')}
 function rack(){$('#rack').innerHTML=BELTS.map((b,i)=>`<button data-belt="${i}" class="${i===beltSel?'on':''}"><span class="bb" style="background:${b.c}"></span><span><span class="nm">${b.n}</span></span><span class="ap">${i===0?'start here':'about '+b.m+' months in'}</span></button>`).join('');
  const b=BELTS[beltSel];$('#pathcard').innerHTML=`<span class="belt" style="background:${b.c};width:60px;height:12px"></span><h3>${b.n} belt</h3><div class="mut sm">${beltSel===0?'Your first class':'Typically '+b.m+' months of steady training'}</div><ul>${b.l.map(x=>`<li>${x}</li>`).join('')}</ul><p class="mut sm" style="margin-top:14px">Sample curriculum for the demo. In the member app, each student sees classes attended toward their next test.</p>`}
@@ -381,6 +429,7 @@ const R={site,app,admin,research};
 /* ============ TOUR ============ */
 const tour={on:false,i:0};
 const T=[{v:'site',sel:'#s-hero',k:'Website',h:'A dojo poster, not a template',why:'No website today; the school goes by four different names online.',b:'Bold, honest positioning around real self-defence and the 1986 founding, with a free class one tap away.'},
+ {v:'site',sel:'#s-gal',k:'Website',h:'Inside the dojo',why:'No photos of the school exist outside Facebook.',b:'A swipeable photo carousel of real training: bag work, self-defence, weapons, sparring.'},
  {v:'site',sel:'#s-progs',k:'Website',h:'Five programs, clearly',why:'Families have to phone to learn what is taught and for which ages.',b:'Kids, adults, jujitsu and weapon defence, Tai Chi and workshops, each with a "Try it free" button.'},
  {v:'site',sel:'#s-tt',k:'Website',h:'Tap a class to try it',why:'Hours differ between directories.',b:'The timetable is the booking menu: tapping a class fills in the trial form.'},
  {v:'site',sel:'#s-belt',k:'Website',h:'The belt path',why:'Parents want to know what progress looks like.',b:'Click any belt to see what is learned and roughly when. The member app tracks it per student.'},
