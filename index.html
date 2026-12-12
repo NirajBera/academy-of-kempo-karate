@@ -1,0 +1,409 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Academy of Kempo Karate – website, member app and dojo admin demo</title>
+<meta name="claude:search" content="A demo for a 40-year-old martial arts school in Charlotte: a bold dojo-poster website with programs, timetable, lineage, an interactive belt path and a free trial booking, plus a member app with check-in, belt progress and autopay, and a dojo admin with class roll call, members, billing, belt test eligibility and trial leads. Ink black, vermilion and belt colours.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a 40-year-old dojo: plain-spoken, serious about real self-defence, proud of its lineage.
+   IDEA: the dojo poster and the belt rack: huge condensed type, a red hanko stamp, belt colours as the system.
+   PICTURE: the hero is typographic, a belt stripe runs through the page, the interactive belt path is the centrepiece.
+   COLOUR and TYPE: paper white, sumi black, vermilion #d22b1f; belt colours only as data. Anton + Inter.
+   LAYOUT: poster bands, hard edges, 2px rules; app screens use the same palette with quiet panels. */
+:root{color-scheme:light dark;--bg:light-dark(#fafaf7,#0f0f0f);--panel:light-dark(#ffffff,#181818);--ink:light-dark(#111111,#f2f2ee);--mut:light-dark(#666661,#a3a39c);--ln:light-dark(#e3e2dc,#2c2c2a);--red:#d22b1f;--redbg:light-dark(#fbe9e7,#341715);--ok:light-dark(#16794a,#6fd8a1);--okbg:light-dark(#e6f4ec,#132a1d);--warn:light-dark(#9a5b00,#f2b45a);--warnbg:light-dark(#fff3dd,#2d2414);--hov:light-dark(#f2f1ec,#222)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 Inter,system-ui,sans-serif;overflow-x:clip;font-feature-settings:"tnum"}
+.dsp{font-family:Anton,Impact,"Arial Narrow",sans-serif;font-weight:400;text-transform:uppercase;letter-spacing:.005em;line-height:.92}
+h1,h2,h3{margin:0}h3{font-size:16px;font-weight:700}
+button,input,select{font:inherit;color:inherit}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:42px;padding:0 18px;border:2px solid var(--ink);background:transparent;font-weight:700;font-size:14px;cursor:pointer;text-decoration:none;color:var(--ink);white-space:nowrap}
+.btn.k{background:var(--ink);color:var(--bg)}.btn.r{background:var(--red);border-color:var(--red);color:#fff}.btn.sm{min-height:32px;padding:0 11px;font-size:13px;border-width:1.5px}
+.btn:hover{transform:translateY(-1px)}
+input,select{min-height:42px;border:2px solid var(--ln);background:var(--panel);padding:0 12px;width:100%;font-size:16px}
+input:focus,select:focus{outline:none;border-color:var(--ink)}
+:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.mut{color:var(--mut)}.sm{font-size:13px}.n{text-align:right;white-space:nowrap}
+.tag{display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:600;padding:2px 8px;background:var(--hov);white-space:nowrap}
+.tag.ok{background:var(--okbg);color:var(--ok)}.tag.warn{background:var(--warnbg);color:var(--warn)}.tag.bad{background:var(--redbg);color:var(--red)}
+.belt{display:inline-block;width:26px;height:8px;border:1px solid #0003;vertical-align:middle;margin-right:6px}
+table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:10px 14px;border-bottom:1px solid var(--ln);vertical-align:middle}th{font-size:12px;font-weight:600;color:var(--mut);white-space:nowrap}
+.scroll{overflow-x:auto}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+@media(max-width:600px){.stack thead{display:none}.stack tr{display:grid;padding-block:8px;border-bottom:1px solid var(--ln)}.stack td{display:flow-root;border:0;padding:3px 14px;padding-inline-start:calc(8em + 14px)}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;color:var(--mut);font-size:12px}.stack td:empty{display:none}.n{text-align:left}}
+</style><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+
+<style>
+.top{position:sticky;top:0;z-index:50;background:#111;color:#eee;font-size:13px}
+.top .in{display:flex;align-items:center;gap:8px 16px;padding:7px 16px;flex-wrap:wrap}
+.top .lg{display:flex;align-items:center;gap:9px;font-weight:700;color:#fff;text-decoration:none;white-space:nowrap}
+.hanko{display:inline-grid;place-items:center;background:var(--red);color:#fff;font-weight:700;line-height:1}
+.top .hanko{width:28px;height:28px;font-size:13px;writing-mode:vertical-rl;letter-spacing:-1px}
+.top nav{display:flex;gap:2px;overflow-x:auto;margin:0 auto;scrollbar-width:none}
+.top nav a{flex:none;padding:6px 12px;color:#aaa;text-decoration:none;font-weight:600}
+.top nav a.on{color:#fff;box-shadow:inset 0 -2px 0 var(--red)}
+.top .btn{border-color:#fff;color:#fff;min-height:30px}
+@media(max-width:820px){.top nav{order:3;flex-basis:100%;margin:0}}
+</style>
+<div class="top"><div class="in"><a class="lg" href="#site"><span class="hanko">拳法</span>Academy of Kempo Karate</a>
+<nav id="tabs"><a href="#site" data-v="site">Website</a><a href="#app" data-v="app">Member app</a><a href="#admin" data-v="admin">Dojo admin</a><a href="#research" data-v="research">Research</a></nav>
+<button class="btn sm" id="tourBtn">Guided tour</button></div></div>
+
+<!-- ================= WEBSITE ================= -->
+<style>
+.wrap{max-width:1180px;margin:0 auto;padding:0 24px}
+.beltbar{display:flex;height:10px}.beltbar i{flex:1}
+.hero{border-bottom:2px solid var(--ink);position:relative;overflow:hidden}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:40px;align-items:end;padding-top:56px;padding-bottom:56px}
+.hero h1{font-size:clamp(64px,10vw,148px);margin:10px 0 0}
+.hero h1 em{font-style:normal;color:var(--red)}
+.hero .meta{display:flex;gap:10px;align-items:center;font-size:13px;font-weight:600;text-transform:uppercase;letter-spacing:.08em}
+.hero .hside p{font-size:17px;margin:0 0 22px;max-width:28em}
+.cta{display:flex;gap:10px;flex-wrap:wrap}
+.stamp{position:absolute;right:24px;top:30px;width:118px;height:118px;border:4px solid var(--red);color:var(--red);display:grid;place-items:center;text-align:center;transform:rotate(-8deg);font-family:Anton,sans-serif;font-size:22px;line-height:1;text-transform:uppercase;opacity:.92}
+.stamp small{display:block;font-family:Inter,sans-serif;font-size:10px;font-weight:700;letter-spacing:.12em;margin-top:4px}
+.facts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-bottom:2px solid var(--ink)}
+.facts div{padding:20px 24px;border-right:1px solid var(--ln)}.facts div:last-child{border-right:0}
+.facts b{display:block;font-family:Anton,sans-serif;font-size:40px;font-weight:400;line-height:1}.facts span{font-size:13px;color:var(--mut)}
+.band{padding:80px 0;border-bottom:2px solid var(--ink)}.band.inv{background:#111;color:#f2f2ee;--ln:#2c2c2a;--mut:#a3a39c}
+.bh{display:flex;justify-content:space-between;align-items:end;gap:20px;flex-wrap:wrap;margin-bottom:34px}
+.bh h2{font-size:clamp(44px,6vw,80px)}.bh p{max-width:30em;margin:0;color:var(--mut)}
+.progs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));border:2px solid var(--ink)}
+.prog{padding:22px 18px;border-right:2px solid var(--ink);display:flex;flex-direction:column;gap:10px;background:var(--panel)}.prog:last-child{border-right:0}
+.prog .stripe{height:8px;margin:-22px -18px 8px}
+.prog h3{font-family:Anton,sans-serif;font-weight:400;font-size:26px;text-transform:uppercase;line-height:1}
+.prog p{margin:0;color:var(--mut);font-size:14px;flex:1}.prog .age{font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.06em}
+.tt{display:grid;grid-template-columns:70px repeat(5,minmax(0,1fr));border:1px solid var(--ln)}
+.tt>div{border-right:1px solid var(--ln);border-bottom:1px solid var(--ln);padding:8px;min-height:62px;font-size:13px}
+.tt .h{font-weight:700;text-transform:uppercase;font-size:12px;letter-spacing:.06em;min-height:0}
+.tt .cls{display:block;padding:6px 8px;margin-bottom:4px;border-left:4px solid;background:#ffffff10;cursor:pointer;width:100%;text-align:left;border-top:0;border-right:0;border-bottom:0;color:inherit}
+.tt .cls b{display:block;font-size:13px}.tt .cls:hover{background:#ffffff22}
+.line{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-top:2px solid var(--ink)}
+.line div{padding:20px 20px 0 0;position:relative}.line div::before{content:"";position:absolute;top:-8px;left:0;width:14px;height:14px;background:var(--red)}
+.line b{display:block;font-family:Anton,sans-serif;font-size:44px;font-weight:400;line-height:1;margin-bottom:8px}.line p{margin:0;color:var(--mut);font-size:14px}
+.path{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:40px;align-items:start}
+.rack{display:grid;gap:8px}
+.rack button{display:grid;grid-template-columns:120px minmax(0,1fr) auto;align-items:center;gap:14px;border:2px solid var(--ln);background:var(--panel);padding:10px 14px;cursor:pointer;text-align:left}
+.rack button.on{border-color:var(--ink)}.rack .bb{height:18px;border:1px solid #0003}
+.rack .nm{font-weight:700}.rack .ap{font-size:12px;color:var(--mut)}
+.pathcard{border:2px solid var(--ink);padding:26px;background:var(--panel);position:sticky;top:70px}
+.pathcard h3{font-family:Anton,sans-serif;font-weight:400;font-size:40px;text-transform:uppercase;line-height:1;margin:6px 0 12px}
+.pathcard ul{margin:12px 0 0;padding-left:18px}.pathcard li{margin:4px 0}
+.revs{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.6fr);gap:40px}
+.five{font-family:Anton,sans-serif;font-size:140px;line-height:.85}
+.said{display:grid;grid-template-columns:1fr 1fr;gap:0;border-top:2px solid var(--ink)}.said div{padding:18px 18px 18px 0;border-bottom:1px solid var(--ln)}.said b{display:block;font-size:17px;margin-bottom:3px}.said span{color:var(--mut);font-size:14px}
+.plans{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0;border:2px solid var(--ink)}
+.plan{padding:26px;border-right:2px solid var(--ink);background:var(--panel)}.plan:last-child{border-right:0}.plan.hot{background:#111;color:#f2f2ee}
+.plan b.p{display:block;font-family:Anton,sans-serif;font-weight:400;font-size:56px;line-height:1;margin:10px 0 2px}.plan ul{padding-left:18px;margin:14px 0 18px;font-size:14px}.plan li{margin:4px 0}
+.trial{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:40px;align-items:start}
+.trial form{display:grid;gap:12px;background:var(--panel);border:2px solid var(--ink);padding:24px}
+.trial label{font-size:13px;font-weight:600;display:grid;gap:5px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.visit{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:30px}.visit h3{font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:var(--mut);margin-bottom:8px}
+.hrs div{display:flex;justify-content:space-between;padding:2px 0}.hrs .td{font-weight:700;color:var(--red)}
+.foot{padding:26px 0 50px;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;font-size:13px;color:var(--mut)}
+@media(max-width:980px){.hero .wrap,.path,.revs,.trial{grid-template-columns:1fr}.progs{grid-template-columns:1fr 1fr}.prog{border-bottom:2px solid var(--ink)}.facts,.line{grid-template-columns:1fr 1fr}.plans{grid-template-columns:1fr}.plan{border-right:0;border-bottom:2px solid var(--ink)}.visit{grid-template-columns:1fr}.pathcard{position:static}.stamp{width:90px;height:90px;font-size:17px}}
+@media(max-width:600px){.progs,.said{grid-template-columns:1fr}.prog{border-right:0}.facts div{padding:14px}.two{grid-template-columns:1fr}.rack button{grid-template-columns:70px minmax(0,1fr)}.rack .ap{grid-column:2}.stamp{top:16px;right:12px}.band{padding:56px 0}}
+</style>
+<section class="view" id="v-site">
+ <div class="beltbar" id="bb1"></div>
+ <div class="hero" id="s-hero"><div class="stamp">Since<br>1986<small>Oldest in Charlotte</small></div><div class="wrap">
+  <div><div class="meta"><span class="hanko" style="width:22px;height:22px;font-size:11px">拳</span>5760 Oak Dr · Charlotte</div>
+   <h1 class="dsp">Train for<br>real life.<br><em>Not trophies.</em></h1></div>
+  <div class="hside"><p>Kempo karate, jujitsu, weapon defence and Tai Chi for kids and adults, taught by Soke Ray Ferrell and his black belts. Your first class is free.</p>
+   <div class="cta"><a class="btn r" href="#trial" data-go="s-trial">Book a free class</a><a class="btn" href="#app">Member login</a></div></div>
+ </div></div>
+ <div class="facts" id="s-facts"><div><b>1986</b><span>founded, Charlotte's oldest dojo</span></div><div><b>5.0★</b><span>59 Google reviews</span></div><div><b>4</b><span>countries where Soke Ferrell teaches</span></div><div><b>6–80</b><span>ages training today</span></div></div>
+
+ <div class="band" id="s-progs"><div class="wrap">
+  <div class="bh"><h2 class="dsp">Programs</h2><p>One school, five ways in. Every program builds the same thing: control of yourself, and of a bad situation.</p></div>
+  <div class="progs" id="progs"></div>
+ </div></div>
+
+ <div class="band inv" id="s-tt"><div class="wrap">
+  <div class="bh"><h2 class="dsp">Timetable</h2><p>Tap a class to book a free trial in it. Sample timetable; the dojo sets the final one.</p></div>
+  <div class="scroll"><div class="tt" id="tt" style="min-width:760px"></div></div>
+ </div></div>
+
+ <div class="band" id="s-belt"><div class="wrap">
+  <div class="bh"><h2 class="dsp">The belt path</h2><p>Every rank is earned on the mat. Members see exactly where they stand in the app.</p></div>
+  <div class="path"><div class="rack" id="rack"></div><div class="pathcard" id="pathcard"></div></div>
+ </div></div>
+
+ <div class="band" id="s-line"><div class="wrap">
+  <div class="bh"><h2 class="dsp">The lineage</h2><p>Kempo here goes back to Professor Albert C. Church Jr., through Soke Ron Cherry, to Soke Ray Ferrell today.</p></div>
+  <div class="line"><div><b>1980</b><p>Soke Ron Cherry founds the American Kempo-Karate Association.</p></div><div><b>1982</b><p>Unconventional Personal Combat course developed.</p></div><div><b>1986</b><p>The Academy opens in Charlotte.</p></div><div><b>2000</b><p>Leadership passes to Nidai Soke Ray Ferrell.</p></div></div>
+ </div></div>
+
+ <div class="band" id="s-revs"><div class="wrap revs">
+  <div><div class="five">5.0</div><p class="mut" style="margin-top:12px">58 five-star and 1 four-star review on Google.</p><a class="btn sm" href="https://www.google.com/maps/place/?q=place_id:ChIJgXQScFehVogR_tDQ-NC1Eds" target="_blank" rel="noopener">Read them on Google</a></div>
+  <div><div class="said">
+   <div><b>Soke Ferrell</b><span>Named in 24 reviews: honest, patient, explains the why behind every technique.</span></div>
+   <div><b>Real self-defence</b><span>Locks, throws, control and weapon defence that work outside the dojo.</span></div>
+   <div><b>Never too old</b><span>Parents start alongside their kids; adults begin in their 40s and beyond.</span></div>
+   <div><b>Tai Chi</b><span>Mentioned in 12 reviews as a calm, powerful counterpart to Kempo.</span></div>
+  </div><p class="mut sm" style="margin-top:10px">Summarised from Google reviews.</p></div>
+ </div></div>
+
+ <div class="band" id="s-plans"><div class="wrap">
+  <div class="bh"><h2 class="dsp">Membership</h2><p>Example prices for the demo. Pay monthly by card; pause or cancel from the app.</p></div>
+  <div class="plans">
+   <div class="plan"><span class="tag">Kids 6–12</span><b class="p">$95</b><span class="mut sm">per month</span><ul><li>2 classes a week</li><li>Belt progress tracker for parents</li><li>Attendance texts</li></ul><button class="btn" data-plan="kids">Start with a free class</button></div>
+   <div class="plan hot"><span class="tag" style="background:var(--red);color:#fff">Most popular</span><b class="p">$120</b><span class="sm" style="opacity:.7">per month</span><ul><li>Unlimited adult Kempo and Jujitsu</li><li>Weapon defence and Saturday open mat</li><li>Belt testing included</li></ul><button class="btn r" data-plan="adult">Start with a free class</button></div>
+   <div class="plan"><span class="tag">Family</span><b class="p">$199</b><span class="mut sm">per month</span><ul><li>Up to 3 family members</li><li>One bill, one login</li><li>Tai Chi included</li></ul><button class="btn" data-plan="family">Start with a free class</button></div>
+  </div>
+ </div></div>
+
+ <div class="band inv" id="s-trial"><div class="wrap trial">
+  <div><h2 class="dsp" style="font-size:clamp(44px,6vw,80px)">First class<br><span style="color:var(--red)">free.</span></h2><p style="margin-top:18px;max-width:28em;color:var(--mut)">Pick a class, tell us who's training, and we'll text you a confirmation. Wear something you can move in.</p></div>
+  <form id="trialF" style="color:var(--ink)">
+   <label>Program<select id="tProg"></select></label>
+   <label>Class<select id="tCls"></select></label>
+   <div class="two"><label>Name<input id="tName" placeholder="Who's training?"></label><label>Mobile<input id="tPhone" inputmode="tel" placeholder="(704) 555-0123"></label></div>
+   <div class="sm" id="tErr" style="color:var(--red);min-height:18px"></div>
+   <button class="btn r" type="submit">Book my free class</button>
+  </form>
+ </div></div>
+
+ <div class="band" id="s-visit" style="border-bottom:0"><div class="wrap">
+  <div class="bh"><h2 class="dsp">Visit the dojo</h2></div>
+  <div class="visit"><div><h3>Address</h3>5760 Oak Dr<br>Charlotte, NC 28216<br><a href="https://www.google.com/maps/search/?api=1&query=5760+Oak+Dr+Charlotte+NC+28216" target="_blank" rel="noopener" style="color:var(--red);font-weight:700">Directions →</a></div><div><h3>Hours</h3><div class="hrs" id="hrs"></div></div><div><h3>Call</h3>(704) 393-1077<br><span class="mut sm">Members can message the dojo in the app.</span></div></div>
+ </div></div>
+ <div class="beltbar" id="bb2"></div>
+ <div class="wrap"><div class="foot"><span>© Academy of Kempo Karate Inc · Charlotte, NC</span><span>Website and member app concept by TechieButler</span></div></div>
+</section>
+
+<!-- ================= MEMBER APP ================= -->
+<style>
+.app{max-width:1060px;margin:0 auto;padding:22px 20px 60px}
+.apph{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:16px}
+.apph h1{font-size:clamp(34px,5vw,52px)}
+.who{display:flex;gap:6px}.who button{border:2px solid var(--ln);background:var(--panel);padding:6px 12px;font-weight:600;cursor:pointer}.who button.on{border-color:var(--ink)}
+.g2{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:16px;align-items:start}
+.card{background:var(--panel);border:2px solid var(--ln)}
+.card .h{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 16px;border-bottom:1px solid var(--ln)}
+.card .b{padding:16px}
+.big{font-family:Anton,sans-serif;font-size:44px;line-height:1}
+.prog2{height:14px;background:var(--hov);border:1px solid var(--ln);overflow:hidden;margin:10px 0 6px}.prog2 i{display:block;height:100%;background:var(--red)}
+.row{display:flex;justify-content:space-between;gap:10px;align-items:center;padding:10px 16px;border-bottom:1px solid var(--ln)}.row:last-child{border-bottom:0}
+.qr{width:120px;height:120px;background:repeating-conic-gradient(var(--ink) 0 25%,transparent 0 50%) 0 0/24px 24px;border:6px solid var(--panel);outline:2px solid var(--ink)}
+.stk{display:grid;gap:16px}
+@media(max-width:860px){.g2{grid-template-columns:1fr}}
+</style>
+<section class="view" id="v-app"><div class="app" id="appW"></div></section>
+
+<!-- ================= ADMIN ================= -->
+<style>
+.adm{display:grid;grid-template-columns:210px minmax(0,1fr);min-height:calc(100vh - 44px)}
+.side{background:#111;color:#ddd;padding:16px 10px;display:flex;flex-direction:column;gap:2px}
+.side button{display:flex;justify-content:space-between;align-items:center;min-height:40px;padding:0 12px;border:0;background:none;color:#bbb;font-weight:600;cursor:pointer;text-align:left}
+.side button.on{background:#222;color:#fff;box-shadow:inset 3px 0 0 var(--red)}.side .ct{background:var(--red);color:#fff;font-size:11px;padding:0 6px}
+.side .me{margin-top:auto;font-size:12px;color:#888;padding:10px 12px}
+.work{padding:22px clamp(14px,3vw,32px) 60px}
+.wh{display:flex;justify-content:space-between;align-items:end;gap:12px;flex-wrap:wrap;margin-bottom:16px}.wh h1{font-size:clamp(32px,4vw,46px)}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:0;border:2px solid var(--ink);margin-bottom:18px;background:var(--panel)}
+.kpi{padding:14px 16px;border-right:1px solid var(--ln)}.kpi:last-child{border-right:0}.kpi span{font-size:12px;color:var(--mut);font-weight:600}.kpi b{display:block;font-family:Anton,sans-serif;font-weight:400;font-size:34px;line-height:1.1}
+.roll{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:8px;padding:14px}
+.st{border:2px solid var(--ln);background:var(--panel);padding:10px;text-align:left;cursor:pointer;display:grid;gap:4px}
+.st.in{border-color:var(--ok);background:var(--okbg)}.st .nm{font-weight:700}.st .sb{font-size:12px;color:var(--mut)}
+.clsTabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}.clsTabs button{border:2px solid var(--ln);background:var(--panel);padding:8px 12px;font-weight:600;cursor:pointer;text-align:left}.clsTabs button.on{border-color:var(--ink);background:var(--ink);color:var(--bg)}
+.seg{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}.seg button{border:2px solid var(--ln);background:var(--panel);padding:6px 12px;font-weight:600;cursor:pointer}.seg button.on{border-color:var(--ink)}
+@media(max-width:820px){.adm{grid-template-columns:1fr}.side{flex-direction:row;overflow-x:auto}.side button{flex:none}.side .me{display:none}}
+</style>
+<section class="view" id="v-admin"><div class="adm"><aside class="side" id="side"></aside><main class="work" id="work"></main></div></section>
+
+<!-- ================= RESEARCH ================= -->
+<section class="view" id="v-research"><div class="app" id="rsW"></div></section>
+
+<style>
+#modal{position:fixed;inset:0;z-index:70;background:#0008;display:none;align-items:center;justify-content:center;padding:16px}
+#modal .box{background:var(--panel);border:2px solid var(--ink);width:min(460px,100%);max-height:90vh;overflow:auto}
+#hole{position:fixed;z-index:80;outline:3px solid var(--red);box-shadow:0 0 0 9999px #0009;pointer-events:none;transition:all .2s;display:none}
+#pop{position:fixed;z-index:85;right:18px;bottom:18px;width:min(360px,calc(100vw - 24px));background:var(--panel);border:2px solid var(--ink);display:none}
+#pop .pb{padding:16px}#pop .k{font-size:12px;color:var(--mut);font-weight:600}#pop h3{font-size:20px;margin:4px 0 6px}
+#pop .why{margin-top:8px;padding:8px 10px;background:var(--redbg);font-size:13px}
+#pop .nav{display:flex;justify-content:space-between;gap:8px;padding:10px 16px;border-top:1px solid var(--ln)}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:#111;color:#fff;padding:10px 16px;font-weight:600;font-size:14px;z-index:90;display:none;border-left:4px solid var(--red)}
+</style>
+<div id="modal"><div class="box" id="mbox"></div></div><div id="hole"></div><div id="pop" role="dialog"></div><div class="toast" id="toast"></div>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const money=n=>'$'+n.toLocaleString('en-US');
+const addDays=(d,n)=>{const x=new Date(d);x.setDate(x.getDate()+n);return x};
+const dkey=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const fmtD=d=>d.toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric'});
+const open=d=>[1,2,3,4,6].includes(d.getDay());
+let TODAY=new Date();TODAY.setHours(0,0,0,0);while(!open(TODAY))TODAY=addDays(TODAY,1);
+let seed=21;const rnd=()=>{seed=(seed*16807)%2147483647;return (seed-1)/2147483646};const pick=a=>a[Math.floor(rnd()*a.length)];
+const toast=t=>{const e=$('#toast');e.textContent=t;e.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>e.style.display='none',2600)};
+const B=(t,c='')=>`<span class="tag ${c}">${t}</span>`;
+
+/* programs, sample timetable, belts */
+const PROGS=[{id:'kids',n:'Kids Kempo',age:'Ages 6–12',c:'#f2c230',d:'Focus, respect and real confidence. Kids learn to get away safely and to stay calm under pressure.'},
+ {id:'adult',n:'Adult Kempo',age:'Teens and adults',c:'#d22b1f',d:'Strikes, kicks and combinations built for real situations, not points. Beginners welcome at any age.'},
+ {id:'ju',n:'Jujitsu and weapon defence',age:'Adults',c:'#1f5fbf',d:'Wrist locks, throws and control of an opponent, plus defence against knives and sticks.'},
+ {id:'tai',n:'Tai Chi',age:'All ages',c:'#2e8b57',d:'Moving meditation for balance, breath and strength. No impact, big benefits.'},
+ {id:'ws',n:'Self-defence workshops',age:'Women, teens, families',c:'#6b3d7a',d:'Short courses on awareness, escapes and getting home safe. Great for parents with teenagers.'}];
+const SCHED=[[1,'10:00','tai',60],[1,'17:00','kids',45],[1,'18:00','adult',60],[1,'19:15','ju',60],[2,'17:00','kids',45],[2,'18:00','adult',60],[3,'10:00','tai',60],[3,'17:00','kids',45],[3,'18:00','adult',60],[3,'19:15','ju',60],[4,'17:00','kids',45],[4,'18:00','adult',60],[4,'19:15','ws',75],[6,'08:00','adult',60],[6,'09:00','tai',60]];
+const BELTS=[{n:'White',c:'#ffffff',m:0,l:['Stances and footwork','Basic blocks and strikes','Getting out of a wrist grab']},{n:'Yellow',c:'#f2c230',m:3,l:['First combinations','Front and side kicks','Bear-hug escapes']},{n:'Orange',c:'#ef7d22',m:6,l:['Falling safely','Choke defences','Partner drills']},{n:'Purple',c:'#6b3d7a',m:10,l:['Joint locks','Takedowns','First weapon awareness']},{n:'Blue',c:'#1f5fbf',m:14,l:['Throws','Ground escapes','Multiple attackers basics']},{n:'Green',c:'#2e8b57',m:20,l:['Knife and stick defence','Advanced locks','Teaching juniors']},{n:'Brown',c:'#7a4a24',m:28,l:['Full system review','Sparring under pressure','Leadership on the mat']},{n:'Black',c:'#111111',m:40,l:['Mastery of the system','Teaching and testing others','Lifelong study']}];
+const prog=id=>PROGS.find(p=>p.id===id);
+const DAYN=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+const t12=t=>{let [h,m]=t.split(':').map(Number);const ap=h>=12?'pm':'am';h=h>12?h-12:h;return h+':'+String(m).padStart(2,'0')+' '+ap};
+
+/* sample members */
+const FN=['Maya','Jordan','Ava','Elijah','Liam','Sofia','Noah','Zoe','Caleb','Grace','Marcus','Priya','Derek','Linda','Omar','Tanya','Raj','Helen','Chris','Nina','Ben','Aisha','Tom','Rosa','Kevin','Leah','Andre','Mia','Sam','Joy','Victor','Ella','Hector','Ivy'];
+const LN=['Brooks','Hill','Patel','Nguyen','Carter','Diaz','Reed','Kim','Lopez','Wright','Bell','Shah','Fox','Moore','Haddad','Price','Iyer','Grant','Ward','Cole','Stone','Okafor','Ruiz','Ford','Long','Park','James','Young','Ross','Lane','Cruz','Gray','Soto','Webb'];
+const members=FN.map((f,i)=>{const pg=i<12?'kids':pick(['adult','adult','ju','tai','adult']);const belt=pg==='tai'?0:Math.min(7,Math.floor(rnd()*(pg==='kids'?5:8)));const req=BELTS[Math.min(7,belt+1)].m-BELTS[belt].m;
+ return {id:i+1,name:f+' '+LN[i],prog:pg,belt,since:2026-Math.floor(rnd()*9),att:Math.floor(rnd()*(req*8+6)),need:Math.max(12,req*6),last:Math.floor(rnd()*20),plan:pg==='kids'?95:pg==='tai'?70:120,status:rnd()<.1?'paused':rnd()<.14?'past due':'active',auto:rnd()>.2,parent:pg==='kids'?pick(['Danielle','Marcus','Tanya','Chris','Rosa'])+' '+LN[i]:'',phone:'(704) 555-'+String(2100+i*29).slice(-4)}});
+const maya=members[0];Object.assign(maya,{belt:2,att:21,need:24,last:2,status:'active',auto:true,parent:'Danielle Brooks',since:2024});
+const marcus=members.find(m=>m.prog==='adult');Object.assign(marcus,{name:'Marcus Bell',belt:4,att:30,need:48,last:1,status:'active',auto:true,since:2022});
+const leads=[{n:'Kayla Turner',p:'kids',c:'Mon 5:00 pm',st:'Booked'},{n:'Gary Hughes',p:'tai',c:'Wed 10:00 am',st:'Booked'},{n:'Renee Ortiz',p:'ws',c:'Thu 7:15 pm',st:'Attended'},{n:'Dev Malhotra',p:'adult',c:'Sat 8:00 am',st:'Attended'}];
+const bills=[];members.forEach(m=>{for(let k=0;k<3;k++){const d=addDays(TODAY,-30*k-Math.floor(rnd()*5));bills.push({mid:m.id,date:d,amt:m.plan,st:k===0&&m.status==='past due'?'failed':k===0&&!m.auto?'due':'paid'})}});
+const msgs=[];
+const mOf=id=>members.find(m=>m.id===id);
+
+/* router */
+const VIEWS=['site','app','admin','research'];
+function go(v){if(!VIEWS.includes(v))v='site';document.querySelectorAll('.view').forEach(s=>s.hidden=s.id!=='v-'+v);document.querySelectorAll('#tabs a').forEach(a=>a.classList.toggle('on',a.dataset.v===v));R[v]();if(!tour.on)scrollTo(0,0)}
+addEventListener('hashchange',()=>go(location.hash.slice(1)));
+
+/* ============ WEBSITE ============ */
+let beltSel=2,siteBound=false;
+function site(){
+ const bar=BELTS.map(b=>`<i style="background:${b.c};${b.n==='White'?'box-shadow:inset 0 0 0 1px #0002':''}"></i>`).join('');$('#bb1').innerHTML=bar;$('#bb2').innerHTML=bar;
+ $('#progs').innerHTML=PROGS.map(p=>`<div class="prog"><div class="stripe" style="background:${p.c}"></div><span class="age">${p.age}</span><h3>${p.n}</h3><p>${p.d}</p><button class="btn sm" data-trial="${p.id}">Try it free</button></div>`).join('');
+ let tt='<div class="h"></div>'+[1,2,3,4,6].map(d=>`<div class="h">${DAYN[d]}</div>`).join('');
+ const times=[...new Set(SCHED.map(s=>s[1]))].sort();
+ times.forEach(t=>{tt+=`<div class="h" style="opacity:.7">${t12(t)}</div>`+[1,2,3,4,6].map(d=>{const c=SCHED.filter(s=>s[0]===d&&s[1]===t);return `<div>${c.map(s=>{const p=prog(s[2]);return `<button class="cls" style="border-color:${p.c}" data-cls="${SCHED.indexOf(s)}"><b>${p.n}</b>${s[3]} min</button>`}).join('')}</div>`}).join('')});
+ $('#tt').innerHTML=tt;
+ rack();
+ const td=new Date().getDay();$('#hrs').innerHTML=[1,2,3,4,5,6,0].map(i=>`<div class="${i===td?'td':''}"><span>${['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'][i]}</span><span>${i>=1&&i<=4?'9:00 am – 8:30 pm':i===6?'8:00 – 10:00 am':'Closed'}</span></div>`).join('');
+ const tp=$('#tProg');if(!tp.options.length){tp.innerHTML=PROGS.map(p=>`<option value="${p.id}">${p.n}</option>`).join('');tp.onchange=fillCls;fillCls()}
+ if(siteBound)return;siteBound=true;
+ $('#v-site').addEventListener('click',e=>{const t=e.target.closest('button,a');if(!t)return;const d=t.dataset;
+  if(d.go){e.preventDefault();document.getElementById(d.go).scrollIntoView({behavior:'smooth'})}
+  else if(d.trial||d.plan){const id=d.trial||(d.plan==='family'?'kids':d.plan);$('#tProg').value=id;fillCls();$('#s-trial').scrollIntoView({behavior:'smooth'})}
+  else if(d.cls){const s=SCHED[+d.cls];$('#tProg').value=s[2];fillCls();$('#tCls').value=d.cls;$('#s-trial').scrollIntoView({behavior:'smooth'});toast(prog(s[2]).n+', '+DAYN[s[0]]+' '+t12(s[1])+' selected')}
+  else if(d.belt!=null){beltSel=+d.belt;rack()}});
+ $('#trialF').onsubmit=e=>{e.preventDefault();const n=$('#tName').value.trim(),ph=$('#tPhone').value.replace(/\D/g,'');if(!n||ph.length<10){$('#tErr').textContent='Add a name and a 10-digit mobile number.';return}
+  const s=SCHED[+$('#tCls').value];leads.unshift({n,p:s[2],c:DAYN[s[0]]+' '+t12(s[1]),st:'Booked',fresh:1});$('#tErr').textContent='';$('#trialF').reset();fillCls();
+  $('#tErr').innerHTML=`<span style="color:var(--ok)">Booked! ${esc(n)}, ${prog(s[2]).n}, ${DAYN[s[0]]} ${t12(s[1])}. Confirmation texted. It now shows in the dojo admin.</span>`;toast('Free class booked')}}
+function fillCls(){const id=$('#tProg').value;$('#tCls').innerHTML=SCHED.map((s,i)=>[s,i]).filter(([s])=>s[2]===id).map(([s,i])=>`<option value="${i}">${DAYN[s[0]]} ${t12(s[1])} · ${s[3]} min</option>`).join('')}
+function rack(){$('#rack').innerHTML=BELTS.map((b,i)=>`<button data-belt="${i}" class="${i===beltSel?'on':''}"><span class="bb" style="background:${b.c}"></span><span><span class="nm">${b.n}</span></span><span class="ap">${i===0?'start here':'about '+b.m+' months in'}</span></button>`).join('');
+ const b=BELTS[beltSel];$('#pathcard').innerHTML=`<span class="belt" style="background:${b.c};width:60px;height:12px"></span><h3>${b.n} belt</h3><div class="mut sm">${beltSel===0?'Your first class':'Typically '+b.m+' months of steady training'}</div><ul>${b.l.map(x=>`<li>${x}</li>`).join('')}</ul><p class="mut sm" style="margin-top:14px">Sample curriculum for the demo. In the member app, each student sees classes attended toward their next test.</p>`}
+
+/* ============ MEMBER APP ============ */
+let who='maya';
+function app(){const m=who==='maya'?maya:marcus,b=BELTS[m.belt],nb=BELTS[Math.min(7,m.belt+1)],pct=Math.min(100,Math.round(m.att/m.need*100));
+ const next=SCHED.filter(s=>s[2]===m.prog||(m.prog==='adult'&&s[2]==='ju')).map(s=>{let d=new Date(TODAY);while(d.getDay()!==s[0])d=addDays(d,1);return {s,d}}).sort((a,b)=>a.d-b.d||a.s[1].localeCompare(b.s[1]))[0];
+ const myb=bills.filter(x=>x.mid===m.id).sort((a,b)=>b.date-a.date);
+ $('#appW').innerHTML=`<div class="apph"><div><span class="mut sm">Member app${who==='maya'?' · signed in as Danielle Brooks (parent)':''}</span><h1 class="dsp">${esc(m.name.split(' ')[0])}'s dojo</h1></div><div class="who" id="who"><button data-who="maya" class="${who==='maya'?'on':''}">Maya (kid)</button><button data-who="marcus" class="${who==='marcus'?'on':''}">Marcus (adult)</button></div></div>
+ <div class="g2"><div class="stk">
+  <div class="card" id="aBelt"><div class="h"><h3>Belt progress</h3>${B(m.att>=m.need?'Ready to test':'On track','ok')}</div><div class="b"><div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap"><span class="belt" style="background:${b.c};width:70px;height:16px"></span><span class="big">${b.n}</span><span class="mut">→ ${nb.n} next</span></div>
+   <div class="prog2"><i style="width:${pct}%"></i></div><div class="sm"><b>${m.att} of ${m.need}</b> classes toward the ${nb.n.toLowerCase()} belt test${m.att>=m.need?'':' · '+(m.need-m.att)+' to go'}</div>
+   <p class="mut sm" style="margin:10px 0 0">Next testing day: <b style="color:var(--ink)">${fmtD(addDays(TODAY,23))}</b>. Soke Ferrell confirms who's ready.</p></div></div>
+  <div class="card" id="aNext"><div class="h"><h3>Next class</h3><span class="mut sm">${prog(next.s[2]).n}</span></div><div class="b" style="display:flex;gap:18px;align-items:center;flex-wrap:wrap"><div class="qr" aria-label="Check-in code"></div><div><div class="big">${DAYN[next.s[0]]} ${t12(next.s[1])}</div><div class="mut sm">${fmtD(next.d)} · ${next.s[3]} min</div><button class="btn r" id="chk" style="margin-top:12px">Check in</button><div class="mut sm" style="margin-top:6px">Or scan the code at the front desk.</div></div></div></div>
+  <div class="card"><div class="h"><h3>This week</h3></div>${SCHED.filter(s=>s[2]===m.prog||(m.prog==='adult'&&s[2]==='ju')).map(s=>`<div class="row"><span><b>${DAYN[s[0]]} ${t12(s[1])}</b> <span class="mut sm">${prog(s[2]).n}</span></span><button class="btn sm" data-res="${SCHED.indexOf(s)}">Reserve</button></div>`).join('')}</div>
+ </div><div class="stk">
+  <div class="card" id="aBill"><div class="h"><h3>Membership</h3>${B(m.auto?'Autopay on':'Autopay off',m.auto?'ok':'warn')}</div><div class="b"><div class="big">${money(m.plan)}<span class="sm mut" style="font-family:Inter"> / month</span></div><div class="mut sm">${prog(m.prog).n} · member since ${m.since} · Visa ending 4417</div><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px"><button class="btn sm" id="pause">Pause a month</button><button class="btn sm" id="card">Update card</button></div></div>
+   ${myb.map(x=>`<div class="row sm"><span>${fmtD(x.date)}</span><span>${money(x.amt)}</span>${B(x.st==='paid'?'Paid':x.st==='failed'?'Failed':'Due',x.st==='paid'?'ok':x.st==='failed'?'bad':'warn')}</div>`).join('')}</div>
+  <div class="card"><div class="h"><h3>From the dojo</h3></div>${(msgs.filter(x=>x.mid===m.id).slice(0,3).map(x=>`<div class="row sm"><span>${esc(x.t)}</span></div>`).join(''))||'<div class="row sm"><span>Belt testing on '+fmtD(addDays(TODAY,23))+'. Uniforms pressed, belts tied right!</span></div><div class="row sm"><span>The dojo is closed Fridays and Sundays.</span></div>'}</div>
+  ${who==='maya'?`<div class="card"><div class="h"><h3>Family</h3></div><div class="row sm"><span><b>Maya</b> · Kids Kempo</span>${B('Orange')}</div><div class="row sm"><span><b>Add a family member</b><br><span class="mut">Family plan: up to 3 for $199</span></span><button class="btn sm" id="addFam">Add</button></div></div>`:''}
+ </div></div>`;
+ $('#who').onclick=e=>{const b=e.target.closest('button');if(b){who=b.dataset.who;app()}};
+ $('#chk').onclick=()=>{m.att++;m.last=0;msgs.unshift({mid:m.id,t:`Checked in to ${prog(next.s[2]).n}. ${m.need-m.att>0?(m.need-m.att)+' classes to your next test.':'You are ready to test!'}`});toast('Checked in. Attendance +1');app()};
+ $('#pause').onclick=()=>{m.status='paused';toast('Membership paused for next month. No charge.');app()};
+ $('#card').onclick=()=>toast('Demo: card update form opens here');
+ const af=$('#addFam');if(af)af.onclick=()=>toast('Demo: add a family member');
+ $('#appW').querySelectorAll('[data-res]').forEach(b=>b.onclick=()=>{b.textContent='Reserved';b.disabled=true;toast('Spot reserved')})}
+
+/* ============ ADMIN ============ */
+let sub='today',clsSel=null,mF='all',bF='open';
+const SUBS=[['today','Today'],['members','Members'],['billing','Billing'],['tests','Belt tests'],['trials','Trial leads']];
+const failed=()=>bills.filter(b=>b.st!=='paid');
+function admin(){$('#side').innerHTML=SUBS.map(([k,l])=>`<button data-s="${k}" class="${sub===k?'on':''}">${l}${k==='billing'&&failed().length?`<span class="ct">${failed().length}</span>`:''}${k==='trials'&&leads.filter(x=>x.st==='Booked').length?`<span class="ct">${leads.filter(x=>x.st==='Booked').length}</span>`:''}</button>`).join('')+'<div class="me">Signed in as front desk<br>'+fmtD(TODAY)+'</div>';
+ ({today:aToday,members:aMem,billing:aBill,tests:aTest,trials:aTrial})[sub]()}
+function aToday(){const today=SCHED.filter(s=>s[0]===TODAY.getDay());if(clsSel==null||!today.includes(SCHED[clsSel]))clsSel=SCHED.indexOf(today[0]);
+ const s=SCHED[clsSel],roster=members.filter(m=>(m.prog===s[2]||(s[2]==='ju'&&m.prog==='adult'&&m.belt>=3)||(s[2]==='ws'&&m.prog==='adult'&&m.id%3===0))&&m.status!=='paused');
+ const act=members.filter(m=>m.status!=='paused');
+ $('#work').innerHTML=`<div class="wh"><div><span class="mut sm">${fmtD(TODAY)}</span><h1 class="dsp">Today on the mat</h1></div><a class="btn r" href="#site">+ New trial</a></div>
+ <div class="kpis" id="kpi"><div class="kpi"><span>Active members</span><b>${act.length}</b></div><div class="kpi"><span>Classes today</span><b>${today.length}</b></div><div class="kpi"><span>Monthly revenue</span><b>${money(act.reduce((a,m)=>a+m.plan,0))}</b></div><div class="kpi"><span>Failed or due payments</span><b style="color:var(--red)">${failed().length}</b></div><div class="kpi"><span>Not seen in 14+ days</span><b>${members.filter(m=>m.last>=14&&m.status==='active').length}</b></div></div>
+ <div class="clsTabs" id="clsTabs">${today.map(x=>`<button data-cl="${SCHED.indexOf(x)}" class="${SCHED.indexOf(x)===clsSel?'on':''}"><b>${t12(x[1])}</b> · ${prog(x[2]).n}</button>`).join('')}</div>
+ <div class="card" id="roll"><div class="h"><h3>Roll call · ${prog(s[2]).n}, ${t12(s[1])}</h3><span class="sm"><b id="here">${roster.filter(m=>m.here===clsSel).length}</b> of ${roster.length} checked in · tap a name</span></div>
+  <div class="roll">${roster.map(m=>`<button class="st ${m.here===clsSel?'in':''}" data-in="${m.id}"><span class="nm">${esc(m.name)}</span><span class="sb"><span class="belt" style="background:${BELTS[m.belt].c}"></span>${BELTS[m.belt].n} · ${m.att}/${m.need}</span>${m.status==='past due'?B('Payment failed','bad'):m.last>=14?B('Missed '+m.last+' days','warn'):''}</button>`).join('')}</div></div>`}
+function aMem(){const l=members.filter(m=>mF==='all'||(mF==='kids'?m.prog==='kids':mF==='risk'?(m.last>=14||m.status!=='active'):m.prog!=='kids'));
+ $('#work').innerHTML=`<div class="wh"><h1 class="dsp">Members</h1><span class="mut sm">${members.length} students · ${members.filter(m=>m.prog==='kids').length} kids with parent contacts</span></div>
+ <div class="seg">${[['all','All'],['kids','Kids'],['adults','Adults'],['risk','At risk']].map(([k,l2])=>`<button data-mf="${k}" class="${mF===k?'on':''}">${l2}</button>`).join('')}</div>
+ <div class="card scroll" id="mTable"><table class="stack"><thead><tr><th>Student</th><th>Program</th><th>Belt</th><th>Attendance</th><th>Last seen</th><th>Status</th><th></th></tr></thead><tbody>${l.map(m=>`<tr><td><b>${esc(m.name)}</b>${m.parent?`<br><span class="mut sm">Parent: ${esc(m.parent)}</span>`:''}</td><td>${prog(m.prog).n}</td><td><span class="belt" style="background:${BELTS[m.belt].c}"></span>${BELTS[m.belt].n}</td><td>${m.att}/${m.need}</td><td>${m.last===0?'Today':m.last+' days ago'}</td><td>${B(m.status,m.status==='active'?'ok':m.status==='paused'?'':'bad')}</td><td class="n">${m.last>=14?`<button class="btn sm" data-nudge="${m.id}">"We miss you" text</button>`:''}</td></tr>`).join('')}</tbody></table></div>`}
+function aBill(){const l=bills.filter(b=>bF==='open'?b.st!=='paid':bF==='paid'?b.st==='paid':true).sort((a,b)=>b.date-a.date),mo=bills.filter(b=>b.st==='paid'&&b.date>addDays(TODAY,-31));
+ $('#work').innerHTML=`<div class="wh"><h1 class="dsp">Billing</h1><button class="btn r" id="retryAll">Retry failed and text pay links</button></div>
+ <div class="kpis"><div class="kpi"><span>Collected, last 30 days</span><b>${money(mo.reduce((a,b)=>a+b.amt,0))}</b></div><div class="kpi"><span>On autopay</span><b>${members.filter(m=>m.auto).length}/${members.length}</b></div><div class="kpi"><span>Failed</span><b style="color:var(--red)">${bills.filter(b=>b.st==='failed').length}</b></div><div class="kpi"><span>Due, not on autopay</span><b>${bills.filter(b=>b.st==='due').length}</b></div></div>
+ <div class="seg">${[['open','Needs action'],['paid','Paid'],['all','All']].map(([k,l2])=>`<button data-bf="${k}" class="${bF===k?'on':''}">${l2}</button>`).join('')}</div>
+ <div class="card scroll" id="bTable"><table class="stack"><thead><tr><th>Date</th><th>Member</th><th>Plan</th><th class="n">Amount</th><th>Status</th><th></th></tr></thead><tbody>${l.slice(0,40).map(b=>{const m=mOf(b.mid);return `<tr><td>${fmtD(b.date)}</td><td><b>${esc(m.name)}</b>${m.parent?`<br><span class="mut sm">${esc(m.parent)}</span>`:''}</td><td>${prog(m.prog).n}</td><td class="n"><b>${money(b.amt)}</b></td><td>${B(b.st==='paid'?'Paid':b.st==='failed'?'Card failed':'Due',b.st==='paid'?'ok':b.st==='failed'?'bad':'warn')}</td><td class="n">${b.st!=='paid'?`<button class="btn sm" data-pl="${bills.indexOf(b)}">Text pay link</button> <button class="btn sm" data-pd="${bills.indexOf(b)}">Mark paid</button>`:''}</td></tr>`}).join('')||'<tr><td colspan="6" class="mut">All caught up.</td></tr>'}</tbody></table></div>`}
+function aTest(){const l=members.filter(m=>m.prog!=='tai').sort((a,b)=>b.att/b.need-a.att/a.need);
+ $('#work').innerHTML=`<div class="wh"><div><span class="mut sm">Next testing day ${fmtD(addDays(TODAY,23))}</span><h1 class="dsp">Belt tests</h1></div><button class="btn r" id="invite">Invite all who are ready</button></div>
+ <div class="card scroll" id="tTable"><table class="stack"><thead><tr><th>Student</th><th>Now</th><th>Testing for</th><th>Progress</th><th>Status</th></tr></thead><tbody>${l.map(m=>{const p=Math.min(100,Math.round(m.att/m.need*100));return `<tr><td><b>${esc(m.name)}</b></td><td><span class="belt" style="background:${BELTS[m.belt].c}"></span>${BELTS[m.belt].n}</td><td><span class="belt" style="background:${BELTS[Math.min(7,m.belt+1)].c}"></span>${BELTS[Math.min(7,m.belt+1)].n}</td><td style="min-width:140px"><div class="prog2" style="margin:0 0 4px;height:8px"><i style="width:${p}%"></i></div><span class="sm">${m.att}/${m.need}</span></td><td>${m.invited?B('Invited','ok'):p>=100?B('Ready','ok'):p>=80?B('Close'):B(m.need-m.att+' to go')}</td></tr>`}).join('')}</tbody></table></div>`}
+function aTrial(){$('#work').innerHTML=`<div class="wh"><h1 class="dsp">Trial leads</h1><span class="mut sm">Free-class bookings from the website</span></div>
+ <div class="card scroll" id="lTable"><table class="stack"><thead><tr><th>Name</th><th>Program</th><th>Class</th><th>Status</th><th></th></tr></thead><tbody>${leads.map((l,i)=>`<tr><td><b>${esc(l.n)}</b>${l.fresh?' '+B('New','bad'):''}</td><td>${prog(l.p).n}</td><td>${esc(l.c)}</td><td>${B(l.st,l.st==='Member'?'ok':l.st==='Attended'?'warn':'')}</td><td class="n">${l.st==='Booked'?`<button class="btn sm" data-att="${i}">Mark attended</button>`:l.st==='Attended'?`<button class="btn sm r" data-join="${i}">Send sign-up link</button>`:''}</td></tr>`).join('')}</tbody></table></div>`}
+$('#v-admin').addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;const d=t.dataset;
+ if(d.s){sub=d.s;admin()}else if(d.cl){clsSel=+d.cl;admin()}
+ else if(d.in){const m=mOf(+d.in);if(m.here===clsSel){m.here=null;m.att--}else{m.here=clsSel;m.att++;m.last=0;if(m.parent)msgs.unshift({mid:m.id,t:`${m.name.split(' ')[0]} checked in to ${prog(SCHED[clsSel][2]).n}.`})}admin()}
+ else if(d.mf){mF=d.mf;admin()}else if(d.bf){bF=d.bf;admin()}
+ else if(d.nudge){toast('"We miss you" text sent to '+mOf(+d.nudge).name)}
+ else if(d.pl){toast('Pay link texted to '+mOf(bills[+d.pl].mid).name)}
+ else if(d.pd){const b=bills[+d.pd];b.st='paid';const m=mOf(b.mid);if(m.status==='past due')m.status='active';toast('Marked paid. Receipt sent.');admin()}
+ else if(t.id==='retryAll'){let n=0;bills.forEach(b=>{if(b.st!=='paid'){n++}});toast(n+' cards retried and pay links texted')}
+ else if(t.id==='invite'){let n=0;members.forEach(m=>{if(m.att>=m.need&&!m.invited){m.invited=1;n++}});toast(n+' students invited to test');admin()}
+ else if(d.att){leads[+d.att].st='Attended';admin()}else if(d.join){leads[+d.join].st='Member';toast('Sign-up link texted');admin()}});
+
+/* ============ RESEARCH ============ */
+const PAINS=[['No website, and the name is different everywhere','Listed as "Academy of Kempo - Karate Inc", "Academy of Kempo-Karate Inc", "American Kempo Karate Association", and spelt "Kenpo" in reviews. A second Google listing has 6 more reviews of its own. One directory files it under MMA and judo.','One official website with the right name, programs and hours, linked from every listing; merge the duplicate Google listing','site'],
+ ['Directories disagree on the basics','Google says Mon–Thu 9–8:30 and Sat 8–10. Another directory says 9:30–6. Founding age is given as 38, 39, 40 and 43 years.','Hours and timetable published once, on the website and in the app','site'],
+ ['No way to try a class online','A family has to phone to ask about classes, ages and times. Nothing shows the timetable or prices.','Timetable, programs and a free-class booking that lands in the admin as a lead','site'],
+ ['Kids and parents need progress visibility','14 reviews mention kids, sons or daughters; parents train too.','Member app: belt progress, classes to next test, check-in texts to parents, family plan','app'],
+ ['Attendance and belt readiness live on paper','Belts are earned by time and attendance; nothing tracks it today.','Tap-to-check-in roll call, attendance per student, test eligibility list','admin'],
+ ['Billing by hand','Membership schools lose revenue to failed cards and forgotten payments.','Autopay, failed-card list, one-tap retry and pay-link texts','admin'],
+ ['Strengths to lead with','5.0 from 59 reviews; Soke Ferrell named in 24; real self-defence in 17; Tai Chi in 12; oldest dojo in Charlotte; teaches in Hungary, Romania, Slovakia and Italy.','Hero, lineage, programs and review themes built around them','site']];
+function research(){$('#rsW').innerHTML=`<h1 class="dsp" style="font-size:clamp(36px,5vw,56px)">Research</h1><p class="mut" style="max-width:52em">Read December 2026: all 59 Google reviews (58 five-star, 1 four-star, no owner replies), Yellow Pages, MapQuest, Lessons.com, Revgear, Superpages and lineage sources. Reviews are summarised.</p>
+ <div class="kpis" style="margin-top:16px"><div class="kpi"><span>Google</span><b>5.0</b></div><div class="kpi"><span>Reviews</span><b>59</b></div><div class="kpi"><span>Founded</span><b>1986</b></div><div class="kpi"><span>Website</span><b style="color:var(--red)">None</b></div></div>
+ <div class="card scroll" id="painT"><table class="stack"><thead><tr><th>Finding</th><th>Evidence</th><th>What the demo does</th><th></th></tr></thead><tbody>${PAINS.map(p=>`<tr><td><b>${esc(p[0])}</b></td><td class="sm">${esc(p[1])}</td><td class="sm">${esc(p[2])}</td><td class="n"><a class="btn sm" href="#${p[3]}">Open</a></td></tr>`).join('')}</tbody></table></div>`}
+
+const R={site,app,admin,research};
+
+/* ============ TOUR ============ */
+const tour={on:false,i:0};
+const T=[{v:'site',sel:'#s-hero',k:'Website',h:'A dojo poster, not a template',why:'No website today; the school goes by four different names online.',b:'Bold, honest positioning around real self-defence and the 1986 founding, with a free class one tap away.'},
+ {v:'site',sel:'#s-progs',k:'Website',h:'Five programs, clearly',why:'Families have to phone to learn what is taught and for which ages.',b:'Kids, adults, jujitsu and weapon defence, Tai Chi and workshops, each with a "Try it free" button.'},
+ {v:'site',sel:'#s-tt',k:'Website',h:'Tap a class to try it',why:'Hours differ between directories.',b:'The timetable is the booking menu: tapping a class fills in the trial form.'},
+ {v:'site',sel:'#s-belt',k:'Website',h:'The belt path',why:'Parents want to know what progress looks like.',b:'Click any belt to see what is learned and roughly when. The member app tracks it per student.'},
+ {v:'site',sel:'#s-trial',k:'Website',h:'Free class booking',why:'No way to start online.',b:'Book here and it appears instantly in the dojo admin as a trial lead.'},
+ {v:'app',sel:'#aBelt',k:'Member app',h:'Belt progress for parents',why:'14 reviews mention kids and families.',b:'Classes attended toward the next test, and the testing date.'},
+ {v:'app',sel:'#aNext',k:'Member app',h:'Check in',why:'Attendance is what earns a belt.',b:'Tap or scan to check in; the count updates and the parent gets a text.'},
+ {v:'app',sel:'#aBill',k:'Member app',h:'Autopay, pause, card',why:'Billing by hand costs time and revenue.',b:'Plan, invoices and self-service pause or card update.'},
+ {v:'admin',pre:()=>{sub='today';admin()},sel:'#roll',k:'Dojo admin',h:'Roll call in seconds',why:'Attendance on paper.',b:'Tap names as students bow in. Flags show failed payments and students who have gone quiet.'},
+ {v:'admin',pre:()=>{sub='billing';admin()},sel:'#bTable',k:'Dojo admin',h:'Billing that chases itself',why:'Failed cards and forgotten payments.',b:'Retry failed cards and text pay links in one tap.'},
+ {v:'admin',pre:()=>{sub='tests';admin()},sel:'#tTable',k:'Dojo admin',h:'Who is ready to test',why:'Readiness tracked in memory today.',b:'Everyone ranked by progress; invite all who are ready.'},
+ {v:'admin',pre:()=>{sub='trials';admin()},sel:'#lTable',k:'Dojo admin',h:'Trial leads to members',why:'Website bookings need follow-up.',b:'Booked, attended, then a sign-up link.'},
+ {v:'research',sel:'#painT',k:'Research',h:'Why each feature exists',why:'Use this table in the pitch.',b:'Findings, evidence and what the demo does.'}];
+function step(){const s=T[tour.i];tour.on=true;if(location.hash!=='#'+s.v)history.replaceState(null,'','#'+s.v);go(s.v);s.pre&&s.pre();const el=document.querySelector(s.sel);if(el)el.scrollIntoView({block:'center'});
+ $('#pop').innerHTML=`<div class="pb"><div class="k">Step ${tour.i+1} of ${T.length} · ${s.k}</div><h3 class="dsp">${s.h}</h3><div class="sm">${s.b}</div><div class="why"><b>Why:</b> ${esc(s.why)}</div></div><div class="nav"><button class="btn sm" id="tX">End</button><span style="display:flex;gap:6px">${tour.i?'<button class="btn sm" id="tP">Back</button>':''}<button class="btn sm r" id="tN">${tour.i===T.length-1?'Finish':'Next'}</button></span></div>`;
+ $('#pop').style.display='block';$('#hole').style.display='block';place();
+ $('#tX').onclick=end;$('#tN').onclick=()=>{if(tour.i<T.length-1){tour.i++;step()}else end()};const pb=$('#tP');if(pb)pb.onclick=()=>{tour.i--;step()}}
+function place(){if(!tour.on)return;const el=document.querySelector(T[tour.i].sel);if(!el)return;const r=el.getBoundingClientRect();Object.assign($('#hole').style,{top:Math.max(r.top-4,4)+'px',left:r.left-4+'px',width:r.width+8+'px',height:Math.max(36,Math.min(r.bottom+4,innerHeight-4)-Math.max(r.top-4,4))+'px'})}
+function end(){tour.on=false;$('#pop').style.display='none';$('#hole').style.display='none'}
+addEventListener('scroll',place,{passive:true});addEventListener('resize',place);
+addEventListener('keydown',e=>{if(!tour.on)return;if(e.key==='Escape')end();if(e.key==='ArrowRight'&&tour.i<T.length-1){tour.i++;step()}if(e.key==='ArrowLeft'&&tour.i>0){tour.i--;step()}});
+$('#tourBtn').onclick=()=>{tour.i=0;step()};
+go(location.hash.slice(1)||'site');
+}
+</script>
+</body>
+</html>
